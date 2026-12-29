@@ -69,7 +69,6 @@
     <button data-tab="MÚSICA">🎵 MÚSICA</button>
     <button data-tab="TEMA">🎨 TEMA</button>
     <button data-tab="SALA">👑 SALA</button>
-    <button data-tab="ADM">🛡 ADM</button>
     <button data-tab="CFG">⚙</button>
   </div>
   <div id="body"></div>
@@ -111,7 +110,7 @@
         presets: ["OFF", "CHIPMUNK", "BABY", "HELIUM", "DEEP", "DARTH", "ROBOT", "ALIEN", "RADIO", "WHISPER", "MEGAFONE", "ECHO", "TITAN", "MUTATION", "FEMININO", "NARUTO", "HINATA", "BATMAN", "CHINESA", "SPEED"],
         engineOn: true, monitor: false, muteMic: false, antiAbafa: false, supremo: false, supremoUltra: false, inferno: false, bizarra: false, ultraLimpa: false, krost: false, ghost: false, mestre: false, cfgFinal: false, ecoDup: false, mutante: false, filters: 0 },
       music: { playing: false, name: "", idx: -1, count: 0, vol: 100, repeat: false, auto: true, toCall: false, list: [] },
-      app: { mcTheme: false, natalUi: false, isAdm: false, voiceFx: 0, version: "4.2" }
+      app: { mcTheme: false, natalUi: false, voiceFx: 0, version: "4.3" }
     };
   }
   function mockCall(action, payload) {
@@ -134,16 +133,25 @@
     return { ok: true, data: mock };
   }
 
+  var bridgeOn = false;
+  try { bridgeOn = !!(window.ApoHost && typeof window.ApoHost.invoke === "function"); } catch (e0) {}
+  var lastErr = "";
   function call(action, payload) {
-    if (window.ApoHost && window.ApoHost.call) {
+    if (bridgeOn) {
       return new Promise(function (res) {
         var id = "p" + (seq++);
-        pend[id] = res;
-        try { window.ApoHost.call(id, action, JSON.stringify(payload || {})); }
-        catch (e) { delete pend[id]; res({ ok: false, error: String(e) }); }
+        var timer = setTimeout(function () {
+          if (!pend[id]) return;
+          delete pend[id];
+          lastErr = "tempo esgotado: o app não respondeu (" + action + ")";
+          res({ ok: false, error: lastErr });
+        }, 4000);
+        pend[id] = function (o) { clearTimeout(timer); res(o); };
+        try { window.ApoHost.invoke(id, action, JSON.stringify(payload || {})); }
+        catch (e) { delete pend[id]; clearTimeout(timer); lastErr = "ponte: " + String(e); res({ ok: false, error: lastErr }); }
       });
     }
-    return new Promise(function (res) { res(mockCall(action, payload || {})); });
+    return new Promise(function (res) { setTimeout(function () { res(mockCall(action, payload || {})); }, 20); });
   }
   window.ApoPanel = {
     onResult: function (id, res) {
@@ -159,7 +167,11 @@
 
   function run(action, payload) {
     return call(action, payload).then(function (o) {
-      if (!o || !o.ok) { toast((o && o.error) || "falhou"); return null; }
+      if (!o || !o.ok) {
+        lastErr = (o && o.error) || lastErr || "falhou";
+        toast(lastErr);
+        return null;
+      }
       if (o.data && o.data.voice) { S = o.data; render(); }
       return o.data;
     });
@@ -170,6 +182,12 @@
     } catch (e) {}
   }
   function refresh() { refreshInfo(); return run("state"); }
+  function fatal(msg) {
+    var b = T("body");
+    if (!b) return;
+    b.innerHTML = '<div class="sec"><div class="sh"><span>PAINEL APO</span></div><div class="sub">' +
+      esc(msg) + '</div><div class="row"><button class="b blue" data-a="retry">TENTAR DE NOVO</button></div></div>';
+  }
 
   /* ---------------- render ---------------- */
   function toggleBtn(label, key, on) {
@@ -245,7 +263,7 @@
       '<button class="b ico" data-a="music.prev">⏮</button>' +
       '<button class="b blue" data-a="music.toggle">' + (m.playing ? "⏸ PAUSA" : "▶ TOCAR") + "</button>" +
       '<button class="b ico" data-a="music.next">⏭</button>' +
-      '<button class="b red ico" data-a="music.stop">⏹</button></div>");
+      '<button class="b red ico" data-a="music.stop">⏹</button></div>');
     h += sec("VOLUME", '<span class="val" id="volOut">' + m.vol + "%</span>",
       '<input class="range" type="range" min="0" max="100" step="1" value="' + m.vol + '" data-r="music.volume">' +
       '<div class="chips">' +
@@ -272,7 +290,7 @@
       '<div class="row"><button class="b blue" data-a="app.discord">🎮 ABRIR DISCORD</button>' +
       '<button class="b" data-a="room.copyId">🔗 COPIAR CONVITE</button></div>');
     h += sec("APP",
-      '<div class="sub">𝐍𝐄𝐗𝐔𝐒 v' + esc(a.version || "4.2") + " · ADM " + (a.isAdm ? "ativo" : "bloqueado") + "</div>" +
+      '<div class="sub">𝐍𝐄𝐗𝐔𝐒 v' + esc(a.version || "4.3") + " · painel do membro</div>" +
       '<div class="row"><button class="b blue" data-a="app.openApo">📱 ABRIR PAINEL APO COMPLETO</button></div>');
     return h;
   }
@@ -312,33 +330,6 @@
       '<button class="b red" data-a="room.leave" id="leaveBtn">🚪 SAIR DA SALA</button></div>');
     return h;
   }
-  function renderAdm(v, a) {
-    var h = "";
-    if (!a.isAdm) {
-      return sec("ADM MASTER", "BLOQUEADO",
-        '<div class="sub">Digite a senha do painel para liberar o ADM.</div>' +
-        '<div class="row"><input class="inp" id="passIn" type="password" placeholder="senha do painel"><button class="b blue" style="flex:0 0 92px" data-a="adm.unlock">DESBLOQUEAR</button></div>');
-    }
-    h += sec("ADM MASTER", "ATIVO",
-      '<div class="chips">' +
-      '<button class="b red" data-a="voice.reset">TUDO NORMAL</button>' +
-      '<button class="b" data-a="voice.natal" data-v="1">ESTOURO DE NATAL ❄️</button>' +
-      '<button class="b" data-a="voice.natal" data-v="2">VOZ LIMPA ∞</button>' +
-      '<button class="b" data-a="voice.mode" data-v="4">INFERNO</button>' +
-      '<button class="b" data-a="voice.mode" data-v="5">CALL MAX SUPREMO 🦂</button>' +
-      '<button class="b" data-a="voice.mode" data-v="6">CALL MAX ULTRA 🦂⚡</button>' +
-      "</div>");
-    h += sec("TRANCAS DE VOZ",
-      '<div class="chips">' +
-      toggleBtn("KROST", "krost", v.krost) + toggleBtn("FALA FANTASMA", "ghost", v.ghost) +
-      toggleBtn("IA MESTRE", "mestre", v.mestre) + toggleBtn("BIZARRA", "bizarra", v.bizarra) +
-      toggleBtn("ULTRA LIMPA", "ultraLimpa", v.ultraLimpa) + toggleBtn("CFG FINAL", "cfgFinal", v.cfgFinal) +
-      "</div>");
-    h += sec("FERRAMENTAS",
-      '<div class="row"><button class="b blue" data-a="app.openAdm">🛡 ABRIR CAIXA DE ADM</button>' +
-      '<button class="b" data-a="app.discord">🎮 DISCORD</button></div>');
-    return h;
-  }
   function renderCfg() {
     var u = info.url || "";
     var h = "";
@@ -349,7 +340,7 @@
       '<div class="row"><button class="b" data-n="localUrl">USAR HTML LOCAL</button></div>' +
       '<div class="warn" style="margin-top:6px">Dica: publique o arquivo <b>index.html</b> num repositório público e ative o GitHub Pages. Ex.: https://SEU_USUARIO.github.io/SEU_REPO/ — a URL fica salva no aparelho e pode ser trocada sem refazer o APK.</div>');
     h += sec("APARELHO",
-      '<div class="sub">Painel em: ' + (info.remote ? esc(info.url) : "HTML local do APK") + "<br>Versão do app: " + esc((S && S.app && S.app.version) || "4.2") + "</div>" +
+      '<div class="sub">Painel em: ' + (info.remote ? esc(info.url) : "HTML local do APK") + "<br>Versão do app: " + esc((S && S.app && S.app.version) || "4.3") + "</div>" +
       '<div class="row"><button class="b blue" data-a="state">🔄 ATUALIZAR ESTADO</button><button class="b" data-n="big">⤢ TAMANHO</button></div>');
     return h;
   }
@@ -361,7 +352,7 @@
     var r = S.room;
     var st = T("st");
     if (r && r.on) st.textContent = (r.owner ? "👑 " : "🟢 ") + r.name + " · " + r.code + " · " + r.people + " pessoa(s)";
-    else st.textContent = "⚪ fora de sala · 𝐍𝐄𝐗𝐔𝐒 v" + (S.app.version || "4.2");
+    else st.textContent = "⚪ fora de sala · 𝐍𝐄𝐗𝐔𝐒 v" + (S.app.version || "4.3");
     var pill = T("srcPill");
     var remote = !!(info.remote);
     pill.textContent = remote ? "GITHUB" : "LOCAL";
@@ -372,9 +363,15 @@
     else if (tab === "MÚSICA") h = renderMusic(S.music);
     else if (tab === "TEMA") h = renderTheme(S.app);
     else if (tab === "SALA") h = renderRoom(r);
-    else if (tab === "ADM") h = renderAdm(S.voice, S.app);
     else if (tab === "CFG") h = renderCfg();
     T("body").innerHTML = h;
+    if (!bridgeOn) {
+      var dv = document.createElement("div");
+      dv.className = "warn";
+      dv.style.padding = "0 8px 8px";
+      dv.textContent = "Modo demonstração (sem ponte com o app) — aberto fora do 𝐍𝐄𝐗𝐔𝐒.";
+      T("body").appendChild(dv);
+    }
     updateFoot();
     if (leavePending) {
       var lb = T("leaveBtn");
@@ -429,12 +426,12 @@
       }
       return;
     }
-    if (a === "adm.unlock") {
-      var pi = T("passIn");
-      return run("adm.unlock", { pass: (pi && pi.value) || "" }).then(function (d) { if (d) toast("ADM liberado"); });
-    }
-    if (a === "app.openApo" || a === "app.openAdm" || a === "app.discord") {
+    if (a === "app.openApo" || a === "app.discord") {
       return run(a, {}).then(function () { if (window.ApoHost && window.ApoHost.minimize) window.ApoHost.minimize(); });
+    }
+    if (a === "retry") {
+      refresh().then(function (d) { if (!d && bridgeOn) fatal("Sem resposta do app: " + (lastErr || "erro desconhecido")); });
+      return;
     }
     if (a === "state") return refresh();
   }
@@ -497,8 +494,15 @@
   T("fApo").onclick = function () { foot("apo"); };
   T("fMin").onclick = function () { foot("min"); };
 
-  /* boot: pede estado; se o host demorar, tenta de novo */
-  refresh().then(function () { if (!S) mock = mockState(), S = mock, render(); }).catch(function () { mock = mockState(); S = mock; render(); });
+  /* boot: pede estado; se o host demorar, mostra o erro (ou modo demo sem host) */
+  refresh().then(function (d) {
+    if (d) return;
+    if (!bridgeOn) { mock = mockState(); S = mock; render(); }
+    else fatal("Sem resposta do app: " + (lastErr || "erro desconhecido"));
+  }).catch(function (e) {
+    if (!bridgeOn) { mock = mockState(); S = mock; render(); }
+    else fatal("Falha na ponte com o app: " + String(e));
+  });
   setInterval(function () { if (S && !document.hidden) run("state", {}); }, 4000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 })();
