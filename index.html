@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>𝐍𝐄𝐗𝐔𝐒 — Painel APO</title>
+<style>
+  :root{--bg:#05162b;--bg2:#0a2340;--card:#0b2a47;--line:#155a8a;--cyan:#28d2ff;--txt:#dff4ff;--dim:#8fb8d6;--on:#0f8a6c;--onb:#4dffc3;--red:#8c1d2c;--redb:#ff6b6b;--yel:#5a4a1a}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--txt);font-family:monospace;font-size:12px;overflow:hidden}
+  #app{display:flex;flex-direction:column;height:100%}
+  #top{display:flex;align-items:center;gap:6px;padding:6px 8px;background:linear-gradient(#0b3a63,#072a4a);border-bottom:2px solid var(--cyan);flex:0 0 auto}
+  #top .st{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;color:#c8f2ff}
+  #top .pill{flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.5px;padding:3px 6px;border-radius:4px;border:1px solid var(--cyan);background:#0c69a0;color:#fff}
+  #top .pill.local{border-color:#4a6d86;background:#123a5e;color:#9fd0ea}
+  #tabs{display:flex;gap:3px;padding:5px 6px;background:#04162b;border-bottom:2px solid #0c69a0;overflow-x:auto;flex:0 0 auto}
+  #tabs button{flex:0 0 auto;padding:7px 8px;font:700 10.5px monospace;letter-spacing:.3px;color:#bfe9ff;background:var(--card);border:2px solid var(--line);border-radius:5px;box-shadow:inset 0 -2px 0 #03101f}
+  #tabs button.sel{background:#0c69a0;border-color:var(--cyan);color:#fff;text-shadow:1px 1px 0 #03101f}
+  #body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 8px 18px}
+  .sec{background:rgba(6,20,40,.88);border:2px solid #12486f;border-radius:7px;padding:8px;margin-bottom:8px;box-shadow:inset 0 0 0 1px #03101f}
+  .sh{font-size:10.5px;font-weight:700;letter-spacing:1px;color:#7fe3ff;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px;text-transform:uppercase}
+  .sh .cnt{color:#9fb8cc;font-weight:400}
+  .row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:5px}
+  .row.nowrap{flex-wrap:nowrap}
+  .big{font-size:15px;font-weight:800;letter-spacing:.4px;color:#fff;text-shadow:0 0 8px rgba(40,210,255,.5);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:10.5px;color:var(--dim);line-height:1.35}
+  button.b{flex:1;min-width:0;padding:9px 6px;font:700 11px monospace;letter-spacing:.3px;color:var(--txt);background:var(--card);border:2px solid var(--line);border-radius:5px;box-shadow:inset 0 -3px 0 #03101f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  button.b:active{transform:translateY(1px)}
+  button.b.blue{background:#0c69a0;border-color:var(--cyan)}
+  button.b.red{background:var(--red);border-color:var(--redb);color:#fff}
+  button.b.on{background:var(--on);border-color:var(--onb);color:#fff}
+  button.b.wide{flex:1 1 100%}
+  button.b.sm{padding:6px 5px;font-size:10px}
+  button.b.ico{flex:0 0 40px;min-width:40px}
+  .icoBtn{flex:0 0 34px;min-width:34px;padding:8px 0;text-align:center}
+  .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chips button.b{flex:0 0 auto;min-width:0;padding:7px 8px;font-size:10px}
+  .presets{display:flex;flex-wrap:wrap;gap:4px;max-height:118px;overflow-y:auto;padding-right:2px}
+  .presets button.b{flex:0 0 auto;padding:5px 6px;font-size:9.5px;border-width:1px;box-shadow:none;min-width:0}
+  .range{width:100%;accent-color:var(--cyan);margin:4px 0}
+  .val{color:#4be1ff;font-weight:700}
+  .inp{flex:1;min-width:0;background:#061428;color:#c8f2ff;border:2px solid var(--line);border-radius:5px;padding:8px;font:11px monospace}
+  .fline{display:flex;align-items:center;gap:5px;background:#061428;border:1px solid #12486f;border-radius:4px;padding:6px 7px;font-size:11px;margin-top:4px}
+  .fline.cur{border-color:var(--cyan);color:#fff}
+  .fline span.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fline button{flex:0 0 auto;background:#123a5e;border:1px solid var(--line);color:#c8f2ff;border-radius:4px;padding:4px 7px;font:700 10px monospace}
+  .fline button.x{background:#3b1220;border-color:#a33;color:#ffb3b3}
+  .empty{padding:8px;text-align:center;color:#7f9bb0;font-size:10.5px}
+  .locks{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .locks button.b{flex:none;padding:7px 0;font-size:10px}
+  .tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;background:#0c69a0;border:1px solid var(--cyan);color:#fff;margin-left:4px;vertical-align:middle}
+  #foot{display:flex;gap:4px;padding:5px 6px;background:#04162b;border-top:2px solid #0c69a0;flex:0 0 auto}
+  #foot button{flex:1;padding:9px 2px;font:700 15px monospace;color:var(--txt);background:var(--card);border:2px solid var(--line);border-radius:6px;box-shadow:inset 0 -2px 0 #03101f}
+  #foot button.mute{background:#3b1220;border-color:#a33;color:#ffb3b3}
+  #foot button.on{background:#0c69a0;border-color:var(--cyan)}
+  #toast{position:fixed;left:10px;right:10px;bottom:52px;z-index:20;padding:7px 9px;border-radius:7px;background:rgba(2,12,24,.95);border:1px solid var(--cyan);color:#dff4ff;font-size:11px;text-align:center;display:none}
+  .warn{color:#ffd27f;font-size:10px;line-height:1.35}
+  a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="st" id="st">carregando painel...</span>
+    <span class="pill" id="srcPill">LOCAL</span>
+  </div>
+  <div id="tabs">
+    <button data-tab="VOZ" class="sel">🎙 VOZ</button>
+    <button data-tab="MÚSICA">🎵 MÚSICA</button>
+    <button data-tab="TEMA">🎨 TEMA</button>
+    <button data-tab="SALA">👑 SALA</button>
+    <button data-tab="ADM">🛡 ADM</button>
+    <button data-tab="CFG">⚙</button>
+  </div>
+  <div id="body"></div>
+  <div id="foot">
+    <button id="fMic" title="Microfone">🎙</button>
+    <button id="fSpk" title="Alto-falante">🔊</button>
+    <button id="fShare" title="Parar compartilhamento">⏹</button>
+    <button id="fApo" title="Painel completo">📱</button>
+    <button id="fMin" title="Minimizar">—</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function () {
+  "use strict";
+  var tab = "VOZ";
+  var S = null;
+  var info = { url: "", local: "", remote: false, collapsed: false, big: false };
+  var seq = 1, pend = {};
+  var noticePending = false, leavePending = 0;
+
+  function T(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function toast(m) {
+    var t = T("toast");
+    if (!t) return;
+    t.textContent = m;
+    t.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.style.display = "none"; }, 1900);
+  }
+
+  /* -------- mock para visualizar a pagina fora do app (GitHub Pages) -------- */
+  var mock = null;
+  function mockState() {
+    return {
+      room: { on: true, code: "DEMO01", name: "Sala Demo", seat: 0, seats: 4, owner: true, inCall: true, micOn: true, spkOn: true, sharing: false, notice: "", locks: [], people: 2 },
+      voice: { preset: "OFF", gain: 0, prof: 0, profs: [{ name: "Perfil 1", preset: "OFF" }, { name: "Perfil 2", preset: "OFF" }, { name: "Perfil 3", preset: "OFF" }],
+        presets: ["OFF", "CHIPMUNK", "BABY", "HELIUM", "DEEP", "DARTH", "ROBOT", "ALIEN", "RADIO", "WHISPER", "MEGAFONE", "ECHO", "TITAN", "MUTATION", "FEMININO", "NARUTO", "HINATA", "BATMAN", "CHINESA", "SPEED"],
+        engineOn: true, monitor: false, muteMic: false, antiAbafa: false, supremo: false, supremoUltra: false, inferno: false, bizarra: false, ultraLimpa: false, krost: false, ghost: false, mestre: false, cfgFinal: false, ecoDup: false, mutante: false, filters: 0 },
+      music: { playing: false, name: "", idx: -1, count: 0, vol: 100, repeat: false, auto: true, toCall: false, list: [] },
+      app: { mcTheme: false, natalUi: false, isAdm: false, voiceFx: 0, version: "4.1" }
+    };
+  }
+  function mockCall(action, payload) {
+    if (!mock) mock = mockState();
+    if (action === "state") return { ok: true, data: mock };
+    if (action === "voice.preset") mock.voice.preset = payload.name;
+    if (action === "voice.gain") mock.voice.gain = payload.value;
+    if (action === "voice.flag") mock.voice[payload.key] = payload.value;
+    if (action === "voice.profile") mock.voice.prof = payload.index;
+    if (action === "voice.step") {
+      var i = mock.voice.presets.indexOf(mock.voice.preset);
+      if (i < 0) i = 0;
+      i = (i + payload.delta + mock.voice.presets.length) % mock.voice.presets.length;
+      mock.voice.preset = mock.voice.presets[i];
+    }
+    if (action === "mic.toggle" && mock.room) mock.room.micOn = !mock.room.micOn;
+    if (action === "spk.toggle" && mock.room) mock.room.spkOn = !mock.room.spkOn;
+    if (action === "theme.mc") mock.app.mcTheme = !mock.app.mcTheme;
+    if (action === "theme.natal") mock.voice.natalUi = !mock.voice.natalUi;
+    return { ok: true, data: mock };
+  }
+
+  function call(action, payload) {
+    if (window.ApoHost && window.ApoHost.call) {
+      return new Promise(function (res) {
+        var id = "p" + (seq++);
+        pend[id] = res;
+        try { window.ApoHost.call(id, action, JSON.stringify(payload || {})); }
+        catch (e) { delete pend[id]; res({ ok: false, error: String(e) }); }
+      });
+    }
+    return new Promise(function (res) { res(mockCall(action, payload || {})); });
+  }
+  window.ApoPanel = {
+    onResult: function (id, res) {
+      var cb = pend[id];
+      if (!cb) return;
+      delete pend[id];
+      var o;
+      try { o = JSON.parse(res); } catch (e) { o = { ok: false, error: "resposta inválida" }; }
+      cb(o);
+    },
+    call: call
+  };
+
+  function run(action, payload) {
+    return call(action, payload).then(function (o) {
+      if (!o || !o.ok) { toast((o && o.error) || "falhou"); return null; }
+      if (o.data && o.data.voice) { S = o.data; render(); }
+      return o.data;
+    });
+  }
+  function refreshInfo() {
+    try {
+      if (window.ApoHost && window.ApoHost.info) info = JSON.parse(window.ApoHost.info());
+    } catch (e) {}
+  }
+  function refresh() { refreshInfo(); return run("state"); }
+
+  /* ---------------- render ---------------- */
+  function toggleBtn(label, key, on) {
+    return '<button class="b' + (on ? " on" : "") + '" data-a="voice.flag" data-k="' + key + '" data-on="' + (on ? "0" : "1") + '">' + label + "</button>";
+  }
+  function sec(title, cnt, inner) {
+    return '<div class="sec"><div class="sh"><span>' + title + "</span>" + (cnt ? '<span class="cnt">' + cnt + "</span>" : "") + "</div>" + inner + "</div>";
+  }
+  function renderVoice(v) {
+    var h = "";
+    var probs = "";
+    for (var i = 0; i < v.profs.length; i++) {
+      probs += '<button class="b' + ((v.prof | 0) === i ? " on" : "") + '" data-a="voice.profile" data-v="' + i + '">P' + (i + 1) + "</button>";
+    }
+    h += sec("PERFIL DE VOZ", esc(v.profs[v.prof | 0] ? v.profs[v.prof | 0].name : ""), '<div class="row nowrap">' + probs + "</div>");
+
+    var chips = "";
+    for (var j = 0; j < v.presets.length; j++) {
+      var nm = v.presets[j];
+      chips += '<button class="b' + (nm === v.preset ? " on" : "") + '" data-a="voice.preset" data-v="' + esc(nm) + '">' + esc(nm) + "</button>";
+    }
+    h += sec("EFEITO DE VOZ", esc(v.preset),
+      '<div class="row nowrap">' +
+      '<button class="b ico" data-a="voice.step" data-v="-1">◀</button>' +
+      '<div class="big">' + esc(v.preset) + "</div>" +
+      '<button class="b ico" data-a="voice.step" data-v="1">▶</button>' +
+      '<button class="b ico" data-a="voice.rand" title="Aleatório">🎲</button></div>' +
+      '<div class="presets" style="margin-top:6px">' + chips + "</div>");
+
+    h += sec("GANHO", '<span class="val" id="gainOut">' + (v.gain > 0 ? "+" : "") + v.gain + " dB</span>",
+      '<input class="range" type="range" min="-40" max="200" step="1" value="' + (v.gain | 0) + '" data-r="voice.gain">' +
+      '<div class="row"><button class="b sm" data-a="voice.gain" data-v="-40">-40</button><button class="b sm" data-a="voice.gain" data-v="0">0</button><button class="b sm" data-a="voice.gain" data-v="12">+12</button><button class="b sm" data-a="voice.gain" data-v="24">+24</button><button class="b sm" data-a="voice.gain" data-v="60">+60</button></div>');
+
+    h += sec("MICROFONE / MOTOR",
+      '<div class="chips">' +
+      toggleBtn("MOTOR", "engineOn", v.engineOn) +
+      toggleBtn("MUDO", "muteMic", v.muteMic) +
+      toggleBtn("MONITOR", "monitor", v.monitor) +
+      toggleBtn("ANTI-ABAFA", "antiAbafa", v.antiAbafa) +
+      toggleBtn("INTERFACE NATAL", "natalUi", v.natalUi) +
+      "</div>" +
+      '<div class="row" style="margin-top:6px">' +
+      '<button class="b sm" data-a="voice.micpreset" data-v="LIMPO">LIMPO</button>' +
+      '<button class="b sm" data-a="voice.micpreset" data-v="ALTO">ALTO</button>' +
+      '<button class="b sm" data-a="voice.micpreset" data-v="RÁDIO">RÁDIO</button>' +
+      '<button class="b sm" data-a="voice.micpreset" data-v="GRAVE">GRAVE</button>' +
+      '<button class="b sm" data-a="voice.micpreset" data-v="AGUDO">AGUDO</button>' +
+      '<button class="b sm" data-a="voice.micpreset" data-v="SUAVE">SUAVE</button></div>');
+
+    h += sec("MODOS ESPECIAIS",
+      '<div class="chips">' +
+      '<button class="b' + (v.supremo ? " on" : "") + '" data-a="voice.mode" data-v="5">CALL MAX SUPREMO</button>' +
+      '<button class="b' + (v.supremoUltra ? " on" : "") + '" data-a="voice.mode" data-v="6">CALL MAX ULTRA</button>' +
+      '<button class="b' + (v.inferno ? " on" : "") + '" data-a="voice.mode" data-v="4">INFERNO</button>' +
+      toggleBtn("CALL BIZARRA", "bizarra", v.bizarra) +
+      toggleBtn("VOZ ULTRA LIMPA", "ultraLimpa", v.ultraLimpa) +
+      toggleBtn("KROST", "krost", v.krost) +
+      toggleBtn("FALA FANTASMA", "ghost", v.ghost) +
+      toggleBtn("IA MESTRE", "mestre", v.mestre) +
+      toggleBtn("CFG FINAL", "cfgFinal", v.cfgFinal) +
+      toggleBtn("ECO DUP", "ecoDup", v.ecoDup) +
+      toggleBtn("MUTANTE", "mutante", v.mutante) +
+      "</div>" +
+      '<div class="row"><button class="b red" data-a="voice.reset">TUDO NORMAL</button>' +
+      '<button class="b blue" data-a="app.openApo">📱 PAINEL COMPLETO</button></div>');
+    return h;
+  }
+  function renderMusic(m) {
+    var h = "";
+    h += sec("TOCANDO AGORA", m.playing ? "PLAY" : (m.name ? "PAUSA" : ""),
+      '<div class="big" style="margin-bottom:4px">' + (m.name ? esc(m.name) : "Nenhuma música") + "</div>" +
+      '<div class="row nowrap">' +
+      '<button class="b ico" data-a="music.prev">⏮</button>' +
+      '<button class="b blue" data-a="music.toggle">' + (m.playing ? "⏸ PAUSA" : "▶ TOCAR") + "</button>" +
+      '<button class="b ico" data-a="music.next">⏭</button>' +
+      '<button class="b red ico" data-a="music.stop">⏹</button></div>");
+    h += sec("VOLUME", '<span class="val" id="volOut">' + m.vol + "%</span>",
+      '<input class="range" type="range" min="0" max="100" step="1" value="' + m.vol + '" data-r="music.volume">' +
+      '<div class="chips">' +
+      '<button class="b' + (m.repeat ? " on" : "") + '" data-a="music.repeat">REPETIR</button>' +
+      '<button class="b' + (m.auto ? " on" : "") + '" data-a="music.auto">PRÓXIMA AUTOMÁTICA</button>' +
+      '<button class="b' + (m.toCall ? " on" : "") + '" data-a="music.toCall">MÚSICA NA CALL</button></div>');
+    var list = "";
+    for (var i = 0; i < m.list.length; i++) {
+      var it = m.list[i];
+      list += '<div class="fline' + (i === (m.idx | 0) ? " cur" : "") + '"><span class="t">' + (i + 1) + ". " + esc(it.title) + (it.artist ? " — " + esc(it.artist) : "") + "</span>" +
+        '<button data-a="music.play" data-v="' + i + '">▶</button><button class="x" data-a="music.del" data-v="' + i + '">✕</button></div>';
+    }
+    h += sec("PLAYLIST", m.count, (list || '<div class="empty">Sua playlist está vazia.</div>') +
+      '<div class="row"><button class="b blue" data-a="music.add">＋ ADICIONAR MÚSICA</button></div>');
+    return h;
+  }
+  function renderTheme(a) {
+    var h = "";
+    h += sec("TEMAS DO APP",
+      '<div class="chips">' +
+      '<button class="b' + (a.mcTheme ? " on" : "") + '" data-a="theme.mc">TEMA MC</button>' +
+      '<button class="b' + (a.natalUi ? " on" : "") + '" data-a="theme.natal">INTERFACE NATAL 🎄</button></div>');
+    h += sec("COMUNIDADE",
+      '<div class="row"><button class="b blue" data-a="app.discord">🎮 ABRIR DISCORD</button>' +
+      '<button class="b" data-a="room.copyId">🔗 COPIAR CONVITE</button></div>');
+    h += sec("APP",
+      '<div class="sub">𝐍𝐄𝐗𝐔𝐒 v' + esc(a.version || "4.1") + " · ADM " + (a.isAdm ? "ativo" : "bloqueado") + "</div>" +
+      '<div class="row"><button class="b blue" data-a="app.openApo">📱 ABRIR PAINEL APO COMPLETO</button></div>');
+    return h;
+  }
+  function renderRoom(r) {
+    if (!r || !r.on) {
+      return sec("SALA", "", '<div class="empty">Você não está em uma sala.<br>Entre em uma sala no app para usar os controles.</div><div class="row"><button class="b blue" data-a="app.openApo">📱 ABRIR O APP</button></div>');
+    }
+    var h = "";
+    h += sec("SALA ATUAL", r.owner ? "DONO" : "MEMBRO",
+      '<div class="big">' + esc(r.name) + '</div><div class="sub">ID ' + esc(r.code) + " · " + r.people + " pessoa(s) · " + r.seats + " assentos · assento " + (r.seat >= 0 ? (r.seat + 1) : "nenhum") + "</div>" +
+      (r.notice ? '<div class="fline cur" style="margin-top:6px"><span class="t">📢 ' + esc(r.notice) + "</span></div>" : "") +
+      (r.sharing ? '<div class="row"><button class="b red wide" data-a="share.stop">⏹ PARAR COMPARTILHAMENTO DE TELA</button></div>' : ""));
+    h += sec("VOZ DA SALA", "",
+      '<div class="row nowrap">' +
+      '<button class="b' + (r.micOn ? " on" : " red") + '" data-a="mic.toggle">' + (r.micOn ? "🎙 MIC LIGADO" : "🔇 MIC MUDO") + "</button>" +
+      '<button class="b' + (r.spkOn ? " on" : " red") + '" data-a="spk.toggle">' + (r.spkOn ? "🔊 SOM LIGADO" : "🔇 SOM MUDO") + "</button></div>");
+    if (r.owner) {
+      var locks = "";
+      for (var i = 0; i < r.seats; i++) {
+        var locked = (r.locks || []).indexOf(i) >= 0;
+        locks += '<button class="b' + (locked ? " on" : "") + '" data-a="room.lock" data-v="' + i + '" data-on="' + (locked ? "0" : "1") + '">' + (locked ? "🔒" : "🪑") + " " + (i + 1) + "</button>";
+      }
+      h += sec("DONO DA SALA", "",
+        '<div class="locks">' + locks + "</div>" +
+        '<div class="row" style="margin-top:6px">' +
+        '<button class="b sm" data-a="room.muteall" data-v="1">🔇 SILENCIAR TODOS</button>' +
+        '<button class="b sm" data-a="room.muteall" data-v="0">🎙 LIBERAR TODOS</button></div>');
+      h += sec("AVISO FIXO",
+        '<input class="inp" id="noticeIn" maxlength="140" placeholder="regras, evento, recado..." value="' + esc(r.notice || "").replace(/"/g, "&quot;") + '">' +
+        '<div class="row"><button class="b blue" data-a="room.notice" data-v="save">SALVAR AVISO</button><button class="b" data-a="room.notice" data-v="del">REMOVER</button></div>');
+      h += sec("QUANTIDADE DE ASSENTOS", r.seats,
+        '<div class="row nowrap">' +
+        [4, 8, 12, 20].map(function (n) { return '<button class="b' + (r.seats === n ? " on" : "") + '" data-a="room.seats" data-v="' + n + '">' + n + "</button>"; }).join("") + "</div>");
+    }
+    h += sec("AÇÕES",
+      '<div class="row"><button class="b blue" data-a="room.copyId">🔗 COPIAR ID DA SALA</button>' +
+      '<button class="b red" data-a="room.leave" id="leaveBtn">🚪 SAIR DA SALA</button></div>');
+    return h;
+  }
+  function renderAdm(v, a) {
+    var h = "";
+    if (!a.isAdm) {
+      return sec("ADM MASTER", "BLOQUEADO",
+        '<div class="sub">Digite a senha do painel para liberar o ADM.</div>' +
+        '<div class="row"><input class="inp" id="passIn" type="password" placeholder="senha do painel"><button class="b blue" style="flex:0 0 92px" data-a="adm.unlock">DESBLOQUEAR</button></div>');
+    }
+    h += sec("ADM MASTER", "ATIVO",
+      '<div class="chips">' +
+      '<button class="b red" data-a="voice.reset">TUDO NORMAL</button>' +
+      '<button class="b" data-a="voice.natal" data-v="1">ESTOURO DE NATAL ❄️</button>' +
+      '<button class="b" data-a="voice.natal" data-v="2">VOZ LIMPA ∞</button>' +
+      '<button class="b" data-a="voice.mode" data-v="4">INFERNO</button>' +
+      '<button class="b" data-a="voice.mode" data-v="5">CALL MAX SUPREMO 🦂</button>' +
+      '<button class="b" data-a="voice.mode" data-v="6">CALL MAX ULTRA 🦂⚡</button>' +
+      "</div>");
+    h += sec("TRANCAS DE VOZ",
+      '<div class="chips">' +
+      toggleBtn("KROST", "krost", v.krost) + toggleBtn("FALA FANTASMA", "ghost", v.ghost) +
+      toggleBtn("IA MESTRE", "mestre", v.mestre) + toggleBtn("BIZARRA", "bizarra", v.bizarra) +
+      toggleBtn("ULTRA LIMPA", "ultraLimpa", v.ultraLimpa) + toggleBtn("CFG FINAL", "cfgFinal", v.cfgFinal) +
+      "</div>");
+    h += sec("FERRAMENTAS",
+      '<div class="row"><button class="b blue" data-a="app.openAdm">🛡 ABRIR CAIXA DE ADM</button>' +
+      '<button class="b" data-a="app.discord">🎮 DISCORD</button></div>');
+    return h;
+  }
+  function renderCfg() {
+    var u = info.url || "";
+    var h = "";
+    h += sec("HOSPEDAGEM NO GITHUB", info.remote ? "REMOTO" : "LOCAL",
+      '<div class="sub">Cole a URL do painel hospedado no GitHub (GitHub Pages ou jsDelivr). O app carrega essa pagina na janela flutuante; se falhar, usa o HTML embutido no APK.</div>' +
+      '<div class="row"><input class="inp" id="urlIn" placeholder="https://usuario.github.io/nexus-apo/" value="' + esc(u).replace(/"/g, "&quot;") + '"></div>' +
+      '<div class="row"><button class="b blue" data-n="saveUrl">SALVAR E CARREGAR</button><button class="b" data-n="reload">RECARREGAR</button></div>' +
+      '<div class="row"><button class="b" data-n="localUrl">USAR HTML LOCAL</button></div>' +
+      '<div class="warn" style="margin-top:6px">Dica: publique o arquivo <b>index.html</b> num repositório público e ative o GitHub Pages. Ex.: https://SEU_USUARIO.github.io/SEU_REPO/ — a URL fica salva no aparelho e pode ser trocada sem refazer o APK.</div>');
+    h += sec("APARELHO",
+      '<div class="sub">Painel em: ' + (info.remote ? esc(info.url) : "HTML local do APK") + "<br>Versão do app: " + esc((S && S.app && S.app.version) || "4.1") + "</div>" +
+      '<div class="row"><button class="b blue" data-a="state">🔄 ATUALIZAR ESTADO</button><button class="b" data-n="big">⤢ TAMANHO</button></div>');
+    return h;
+  }
+
+  function render() {
+    if (!S) return;
+    var tabs = document.querySelectorAll("#tabs button");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("sel", tabs[i].getAttribute("data-tab") === tab);
+    var r = S.room;
+    var st = T("st");
+    if (r && r.on) st.textContent = (r.owner ? "👑 " : "🟢 ") + r.name + " · " + r.code + " · " + r.people + " pessoa(s)";
+    else st.textContent = "⚪ fora de sala · 𝐍𝐄𝐗𝐔𝐒 v" + (S.app.version || "4.1");
+    var pill = T("srcPill");
+    var remote = !!(info.remote);
+    pill.textContent = remote ? "GITHUB" : "LOCAL";
+    pill.className = "pill" + (remote ? "" : " local");
+
+    var h = "";
+    if (tab === "VOZ") h = renderVoice(S.voice);
+    else if (tab === "MÚSICA") h = renderMusic(S.music);
+    else if (tab === "TEMA") h = renderTheme(S.app);
+    else if (tab === "SALA") h = renderRoom(r);
+    else if (tab === "ADM") h = renderAdm(S.voice, S.app);
+    else if (tab === "CFG") h = renderCfg();
+    T("body").innerHTML = h;
+    updateFoot();
+    if (leavePending) {
+      var lb = T("leaveBtn");
+      if (lb) { lb.textContent = "TOQUE DE NOVO PARA SAIR"; }
+    }
+  }
+  function updateFoot() {
+    var r = S && S.room;
+    var fm = T("fMic"), fs = T("fSpk"), fsh = T("fShare");
+    if (fm) { fm.className = (r && r.on && !r.micOn) ? "mute" : (r && r.on ? "on" : ""); fm.textContent = (r && r.on && !r.micOn) ? "🔇" : "🎙"; }
+    if (fs) { fs.className = (r && r.on && !r.spkOn) ? "mute" : (r && r.on ? "on" : ""); fs.textContent = (r && r.on && !r.spkOn) ? "🔇" : "🔊"; }
+    if (fsh) fsh.style.opacity = (r && r.sharing) ? "1" : ".35";
+  }
+
+  /* ---------------- events ---------------- */
+  function handleAction(t) {
+    var a = t.getAttribute("data-a");
+    if (!a) return;
+    if (a === "voice.preset") return run("voice.preset", { name: t.getAttribute("data-v") });
+    if (a === "voice.step") return run("voice.step", { delta: parseInt(t.getAttribute("data-v"), 10) || 0 });
+    if (a === "voice.rand") {
+      var ps = (S && S.voice && S.voice.presets) || ["OFF"];
+      return run("voice.preset", { name: ps[Math.floor(Math.random() * ps.length)] });
+    }
+    if (a === "voice.profile") return run("voice.profile", { index: parseInt(t.getAttribute("data-v"), 10) || 0 });
+    if (a === "voice.gain") return run("voice.gain", { value: parseFloat(t.getAttribute("data-v")) });
+    if (a === "voice.flag") return run("voice.flag", { key: t.getAttribute("data-k"), value: t.getAttribute("data-on") === "1" });
+    if (a === "voice.mode") return run("voice.mode", { mode: parseInt(t.getAttribute("data-v"), 10) });
+    if (a === "voice.natal") return run("voice.natal", { which: parseInt(t.getAttribute("data-v"), 10) });
+    if (a === "voice.micpreset") return run("voice.micpreset", { name: t.getAttribute("data-v") });
+    if (a === "voice.reset") return run("voice.reset", {});
+    if (a === "music.toggle" || a === "music.next" || a === "music.prev" || a === "music.stop" || a === "music.repeat" || a === "music.auto" || a === "music.toCall" || a === "music.add") return run(a, {});
+    if (a === "music.play") return run("music.play", { index: parseInt(t.getAttribute("data-v"), 10) || 0 });
+    if (a === "music.del") return run("music.del", { index: parseInt(t.getAttribute("data-v"), 10) || 0 });
+    if (a === "theme.mc" || a === "theme.natal") return run(a, {});
+    if (a === "mic.toggle" || a === "spk.toggle" || a === "share.stop" || a === "room.copyId") return run(a, {});
+    if (a === "room.muteall") return run("room.muteall", { on: t.getAttribute("data-v") === "1" });
+    if (a === "room.seats") return run("room.seats", { n: parseInt(t.getAttribute("data-v"), 10) || 4 });
+    if (a === "room.lock") return run("room.lock", { index: parseInt(t.getAttribute("data-v"), 10) || 0, on: t.getAttribute("data-on") === "1" });
+    if (a === "room.notice") {
+      var inp = T("noticeIn");
+      return run("room.notice", { text: t.getAttribute("data-v") === "save" ? ((inp && inp.value) || "") : "" });
+    }
+    if (a === "room.leave") {
+      var now = Date.now();
+      if (now - leavePending < 3500) { leavePending = 0; run("room.leave", {}); }
+      else {
+        leavePending = now;
+        t.textContent = "TOQUE DE NOVO PARA SAIR";
+        toast("Toque de novo para confirmar a saída");
+        setTimeout(function () { leavePending = 0; var lb = T("leaveBtn"); if (lb) lb.textContent = "🚪 SAIR DA SALA"; }, 3500);
+      }
+      return;
+    }
+    if (a === "adm.unlock") {
+      var pi = T("passIn");
+      return run("adm.unlock", { pass: (pi && pi.value) || "" }).then(function (d) { if (d) toast("ADM liberado"); });
+    }
+    if (a === "app.openApo" || a === "app.openAdm" || a === "app.discord") {
+      return run(a, {}).then(function () { if (window.ApoHost && window.ApoHost.minimize) window.ApoHost.minimize(); });
+    }
+    if (a === "state") return refresh();
+  }
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+    if (!t) return;
+    var tb = t.getAttribute("data-tab");
+    if (tb) { tab = tb; render(); return; }
+    var n = t.getAttribute("data-n");
+    if (n) {
+      if (n === "saveUrl") {
+        var ui = T("urlIn");
+        var u = (ui && ui.value || "").trim();
+        if (u && !/^https?:\/\//i.test(u)) { toast("Use http:// ou https://"); return; }
+        try { window.ApoHost.setUrl(u); toast(u ? "Carregando do GitHub..." : "Usando HTML local"); } catch (e) { toast("Sem host"); }
+        return;
+      }
+      if (n === "reload") { try { window.ApoHost.reload(); } catch (e) {} return; }
+      if (n === "localUrl") { try { window.ApoHost.resetUrl(); toast("Usando HTML local"); } catch (e) {} return; }
+      if (n === "big") { try { window.ApoHost.toggleBig(); } catch (e) {} return; }
+    }
+    if (t.getAttribute("data-a")) handleAction(t);
+  });
+
+  document.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var r = t.getAttribute("data-r");
+    if (!r) return;
+    if (r === "voice.gain") {
+      var vo = T("gainOut");
+      if (vo) vo.textContent = (t.value > 0 ? "+" : "") + t.value + " dB";
+      run("voice.gain", { value: parseFloat(t.value) });
+    } else if (r === "music.volume") {
+      var mo = T("volOut");
+      if (mo) mo.textContent = t.value + "%";
+      run("music.volume", { value: parseInt(t.value, 10) || 0 });
+    }
+  });
+  document.addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var r = t.getAttribute("data-r");
+    if (r === "voice.gain") { var vo = T("gainOut"); if (vo) vo.textContent = (t.value > 0 ? "+" : "") + t.value + " dB"; }
+    if (r === "music.volume") { var mo = T("volOut"); if (mo) mo.textContent = t.value + "%"; }
+  });
+
+  function foot(action) {
+    var r = S && S.room;
+    if (action === "mic") { if (r && r.on) run("mic.toggle", {}); else toast("Você não está em uma sala"); return; }
+    if (action === "spk") { if (r && r.on) run("spk.toggle", {}); else toast("Você não está em uma sala"); return; }
+    if (action === "share") { if (r && r.sharing) run("share.stop", {}); else toast("Você não está transmitindo"); return; }
+    if (action === "apo") { run("app.openApo", {}).then(function () { if (window.ApoHost && window.ApoHost.minimize) window.ApoHost.minimize(); }); return; }
+    if (action === "min") { if (window.ApoHost && window.ApoHost.minimize) window.ApoHost.minimize(); }
+  }
+  T("fMic").onclick = function () { foot("mic"); };
+  T("fSpk").onclick = function () { foot("spk"); };
+  T("fShare").onclick = function () { foot("share"); };
+  T("fApo").onclick = function () { foot("apo"); };
+  T("fMin").onclick = function () { foot("min"); };
+
+  /* boot: pede estado; se o host demorar, tenta de novo */
+  refresh().then(function () { if (!S) mock = mockState(), S = mock, render(); }).catch(function () { mock = mockState(); S = mock; render(); });
+  setInterval(function () { if (S && !document.hidden) run("state", {}); }, 4000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>
