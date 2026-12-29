@@ -111,7 +111,7 @@
         presets: ["OFF", "CHIPMUNK", "BABY", "HELIUM", "DEEP", "DARTH", "ROBOT", "ALIEN", "RADIO", "WHISPER", "MEGAFONE", "ECHO", "TITAN", "MUTATION", "FEMININO", "NARUTO", "HINATA", "BATMAN", "CHINESA", "SPEED"],
         engineOn: true, monitor: false, muteMic: false, antiAbafa: false, supremo: false, supremoUltra: false, inferno: false, bizarra: false, ultraLimpa: false, krost: false, ghost: false, mestre: false, cfgFinal: false, ecoDup: false, mutante: false, filters: 0 },
       music: { playing: false, name: "", idx: -1, count: 0, vol: 100, repeat: false, auto: true, toCall: false, list: [] },
-      app: { mcTheme: false, natalUi: false, isAdm: false, voiceFx: 0, version: "4.1" }
+      app: { mcTheme: false, natalUi: false, isAdm: false, voiceFx: 0, version: "4.2" }
     };
   }
   function mockCall(action, payload) {
@@ -272,7 +272,7 @@
       '<div class="row"><button class="b blue" data-a="app.discord">🎮 ABRIR DISCORD</button>' +
       '<button class="b" data-a="room.copyId">🔗 COPIAR CONVITE</button></div>');
     h += sec("APP",
-      '<div class="sub">𝐍𝐄𝐗𝐔𝐒 v' + esc(a.version || "4.1") + " · ADM " + (a.isAdm ? "ativo" : "bloqueado") + "</div>" +
+      '<div class="sub">𝐍𝐄𝐗𝐔𝐒 v' + esc(a.version || "4.2") + " · ADM " + (a.isAdm ? "ativo" : "bloqueado") + "</div>" +
       '<div class="row"><button class="b blue" data-a="app.openApo">📱 ABRIR PAINEL APO COMPLETO</button></div>');
     return h;
   }
@@ -349,7 +349,7 @@
       '<div class="row"><button class="b" data-n="localUrl">USAR HTML LOCAL</button></div>' +
       '<div class="warn" style="margin-top:6px">Dica: publique o arquivo <b>index.html</b> num repositório público e ative o GitHub Pages. Ex.: https://SEU_USUARIO.github.io/SEU_REPO/ — a URL fica salva no aparelho e pode ser trocada sem refazer o APK.</div>');
     h += sec("APARELHO",
-      '<div class="sub">Painel em: ' + (info.remote ? esc(info.url) : "HTML local do APK") + "<br>Versão do app: " + esc((S && S.app && S.app.version) || "4.1") + "</div>" +
+      '<div class="sub">Painel em: ' + (info.remote ? esc(info.url) : "HTML local do APK") + "<br>Versão do app: " + esc((S && S.app && S.app.version) || "4.2") + "</div>" +
       '<div class="row"><button class="b blue" data-a="state">🔄 ATUALIZAR ESTADO</button><button class="b" data-n="big">⤢ TAMANHO</button></div>');
     return h;
   }
@@ -361,7 +361,7 @@
     var r = S.room;
     var st = T("st");
     if (r && r.on) st.textContent = (r.owner ? "👑 " : "🟢 ") + r.name + " · " + r.code + " · " + r.people + " pessoa(s)";
-    else st.textContent = "⚪ fora de sala · 𝐍𝐄𝐗𝐔𝐒 v" + (S.app.version || "4.1");
+    else st.textContent = "⚪ fora de sala · 𝐍𝐄𝐗𝐔𝐒 v" + (S.app.version || "4.2");
     var pill = T("srcPill");
     var remote = !!(info.remote);
     pill.textContent = remote ? "GITHUB" : "LOCAL";
