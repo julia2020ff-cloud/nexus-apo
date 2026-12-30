@@ -1,6 +1,6 @@
-# HAGO — Painel APO flutuante (hospedagem GitHub)
+# 𝐍𝐄𝐗𝐔𝐒𝐗 — Painel APO flutuante (hospedagem GitHub)
 
-Esta pasta contém o arquivo único `index.html` do painel APO flutuante do app HAGO.
+Esta pasta contém o arquivo único `index.html` do painel APO flutuante do app 𝐍𝐄𝐗𝐔𝐒𝐗.
 O aplicativo carrega esse HTML numa janela de sobreposição (arrastável, com botão de
 minimizar e fechar) e conversa com o app por uma ponte JavaScript (`ApoHost`).
 
